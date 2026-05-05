@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>POS System - Activity</title>
+    <style>
+        /* Modern, vibrant but simple CSS */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 450px;
+        }
+
+        h2 {
+            margin-top: 0;
+            color: #152637;
+        }
+
+        .menu-list {
+            background: #f8f9fa;
+            padding: 15px 20px;
+            border-radius: 8px;
+            list-style: none;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .menu-list li {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+        }
+
+        .menu-list li:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: flex-end;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+        }
+
+        label {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 600;
+        }
+
+        select,
+        input[type="number"] {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.2s;
+            box-sizing: border-box;
+            width: 100%;
+        }
+
+        select:focus,
+        input[type="number"]:focus {
+            border-color: #0d202d;
+        }
+
+        button {
+            background-color: #0d202d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            width: 100%;
+            transition: background-color 0.2s, transform 0.1s;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            background-color: #1f323f;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .summary-box {
+            border-top: 2px dashed #ddd;
+            padding-top: 20px;
+            margin-top: 20px;
+        }
+
+        #order-list {
+            margin-top: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .payment-section {
+            background: #eafaf1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .payment-section input {
+            margin-bottom: 15px;
+        }
+
+        #total-display {
+            font-size: 18px;
+            font-weight: bold;
+            color: #e74c3c;
+            margin: 15px 0 5px 0;
+            text-align: right;
+        }
+
+        #result-change {
+            font-weight: bold;
+            color: #27ae60;
+            margin-top: 10px;
+        }
+
+        .error {
+            color: #e74c3c;
+            font-size: 14px;
+            margin-top: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Welcome to the canteen!</h2>
+        <p style="margin-bottom: 5px;">Here is the menu:</p>
+        <ul class="menu-list">
+            <li><span>Burger</span> <span>₱60.00</span></li>
+            <li><span>Fries</span> <span>₱40.00</span></li>
+            <li><span>Pasta</span> <span>₱80.00</span></li>
+            <li><span>Pizza</span> <span>₱100.00</span></li>
+        </ul>
+        <div id="order-container">
+            <div class="order-row">
+                <div class="input-group">
+                    <label>Choice</label>
+                    <select id="choice">
+                        <option value="burger">Burger</option>
+                        <option value="fries">Fries</option>
+                        <option value="pasta">Pasta</option>
+                        <option value="pizza">Pizza</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Quantity</label>
+                    <input type="number" id="qty-choice" value="0" min="0">
+                </div>
+            </div>
+            <div class="order-row">
+                <div class="input-group">
+                    <label>Additional</label>
+                    <select id="add">
+                        <option value="none">None</option>
+                        <option value="burger">Burger</option>
+                        <option value="fries">Fries</option>
+                        <option value="pasta">Pasta</option>
+                        <option value="pizza">Pizza</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>Quantity</label>
+                    <input type="number" id="qty-add" value="0" min="0">
+                </div>
+            </div>
+        </div>
+        <button onclick="addItem()">Add to order</button>
+        <div class="summary-box">
+            <label>Summary of Order</label>
+            <div id="order-list">
+                <!-- will show the list of orders here -->
+                <em style="color: #888;">No items added yet.</em>
+            </div>
+
+            <div id="total-display">Total: ₱0.00</div>
+        </div>
+        <div class="payment-section">
+            <label>Cash</label><br>
+            <input type="number" id="cash" min="0" placeholder="Enter cash amount">
+            <button onclick="pay()" style="margin-bottom: 0;">Pay</button>
+            <div id="result-change"></div>
+        </div>
+    </div>
+    <script>
+        var menu = {
+            burger: 60,
+            fries: 40,
+            pasta: 80,
+            pizza: 100
+        };
+        var order = {};
+        var globalTotal = 0;
+
+        function capitalizeFirstLetter(string) {
+            return string.charAt(0).toUpperCase() + string.slice(1);
+        }
+
+        function addToOrderObject(item, qty) {
+            if (!item || item === "none" || isNaN(qty) || qty <= 0) {
+                return;
+            }
+            if (order[item]) {
+                order[item].qty += qty;
+                order[item].subtotal += menu[item] * qty;
+            } else {
+                order[item] = {
+                    qty: qty,
+                    subtotal: menu[item] * qty
+                };
+            }
+        }
+
+        function addItem() {
+            var choice = document.getElementById("choice").value;
+            var qtyChoice = parseInt(document.getElementById("qty-choice").value, 10);
+
+            var add = document.getElementById("add").value;
+            var qtyAdd = parseInt(document.getElementById("qty-add").value, 10);
+            var itemAdded = false;
+
+            if (qtyChoice > 0) {
+                addToOrderObject(choice, qtyChoice);
+                itemAdded = true;
+            }
+            if (add !== "none" && qtyAdd > 0) {
+                addToOrderObject(add, qtyAdd);
+                itemAdded = true;
+            }
+            if (!itemAdded) {
+                alert("Please enter a valid quantity greater than 0.");
+                return;
+            }
+
+            document.getElementById("qty-choice").value = "0";
+            document.getElementById("qty-add").value = "0";
+            document.getElementById("choice").selectedIndex = 0;
+            document.getElementById("add").selectedIndex = 0;
+            document.getElementById("cash").value = "";
+            document.getElementById("result-change").innerHTML = "";
+            renderOrder();
+        }
+
+        function renderOrder() {
+            var html = "";
+            globalTotal = 0;
+            for (var key in order) {
+                if (order.hasOwnProperty(key)) {
+                    var itemTotal = order[key].subtotal;
+                    globalTotal += itemTotal;
+                    html += "<strong>" + capitalizeFirstLetter(key) + "</strong> x" + order[key].qty + " &mdash; ₱" + itemTotal.toFixed(2) + "<br>";
+                }
+            }
+            if (html === "") {
+                html = "<em style='color: #888;'>No items added yet.</em>";
+            }
+            document.getElementById("order-list").innerHTML = html;
+            document.getElementById("total-display").innerHTML = "Total: ₱" + globalTotal.toFixed(2);
+        }
+
+        function pay() {
+            var cashInput = document.getElementById("cash").value;
+            var cash = parseFloat(cashInput);
+            var resultElement = document.getElementById("result-change");
+            if (globalTotal === 0) {
+                resultElement.innerHTML = "<span class='error'>No items in order to pay for.</span>";
+                return;
+            }
+            if (isNaN(cash)) {
+                resultElement.innerHTML = "<span class='error'>Please enter a valid cash amount.</span>";
+                return;
+            }
+            if (cash >= globalTotal) {
+                var change = cash - globalTotal;
+                resultElement.innerHTML = "Change: ₱" + change.toFixed(2);
+            } else {
+                var missing = globalTotal - cash;
+                resultElement.innerHTML = "<span class='error'>Insufficient cash. You need ₱" + missing.toFixed(2) + " more.</span>";
+            }
+        }
+    </script>
+</body>
+
+</html>
